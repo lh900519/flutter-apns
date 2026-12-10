@@ -173,8 +173,9 @@ func getFlutterError(_ error: Error) -> FlutterError {
     public func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [AnyHashable : Any] = [:]) -> Bool {
         if let launchNotification = launchOptions[UIApplication.LaunchOptionsKey.remoteNotification] as? [String: Any] {
             self.launchNotification = FlutterApnsSerialization.remoteMessageUserInfo(toDict: launchNotification)
+            return true
         }
-        return true
+        return false
     }
     
     public func applicationDidEnterBackground(_ application: UIApplication) {
