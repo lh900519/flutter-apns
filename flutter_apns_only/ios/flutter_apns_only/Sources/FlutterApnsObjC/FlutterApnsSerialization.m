@@ -6,9 +6,15 @@
 //
 
 #import "FlutterApnsSerialization.h"
+#import "FlutterApnsSwizzler.h"
 #import <UserNotifications/UserNotifications.h>
 
 @implementation FlutterApnsSerialization
+
++ (void)load {
+  // Swift references the serializer, so this object is linked even in a static package.
+  [FlutterApnsSwizzler swizzleFirebasePlugins];
+}
 
 + (NSDictionary *)remoteMessageUserInfoToDict:(NSDictionary *)userInfo {
   NSMutableDictionary *message = [[NSMutableDictionary alloc] init];

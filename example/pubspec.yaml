@@ -4,16 +4,16 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ">=2.12.0 <3.0.0"
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
 
 dependencies:
   flutter:
     sdk: flutter
 
   cupertino_icons: ^1.0.5
-  path_provider: ^2.0.11
+  path_provider: ^2.1.5
 
-  flutter_local_notifications: ^9.7.0
   flutter_apns:
 
 dev_dependencies:
@@ -24,7 +24,7 @@ flutter:
   uses-material-design: true
 
 dependency_overrides:
-  # flutter_apns_only:
-  # path: ../flutter_apns_only
+  flutter_apns_only:
+    path: ../flutter_apns_only
   flutter_apns:
     path: ../flutter_apns

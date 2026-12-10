@@ -53,7 +53,7 @@ static int swizzleCounter;
     return defaultValue;
 }
 
-+ (void)load {
++ (void)swizzleFirebasePlugins {
     if ([self getFlag:@"disable_swizzling" defaultValue: NO]) {
         return;
     }

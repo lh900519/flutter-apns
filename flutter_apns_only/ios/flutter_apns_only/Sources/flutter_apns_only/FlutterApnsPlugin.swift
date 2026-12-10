@@ -1,12 +1,16 @@
 import Flutter
 import UserNotifications
 
+#if SWIFT_PACKAGE
+import FlutterApnsObjC
+#endif
+
 func getFlutterError(_ error: Error) -> FlutterError {
     let e = error as NSError
     return FlutterError(code: "Error: \(e.code)", message: e.domain, details: error.localizedDescription)
 }
 
-@objc public class FlutterApnsPlugin: NSObject, FlutterPlugin, UNUserNotificationCenterDelegate {
+@objc public class FlutterApnsPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCycleDelegate, UNUserNotificationCenterDelegate {
     internal init(channel: FlutterMethodChannel) {
         self.channel = channel
     }
@@ -15,12 +19,14 @@ func getFlutterError(_ error: Error) -> FlutterError {
         let channel = FlutterMethodChannel(name: "flutter_apns", binaryMessenger: registrar.messenger())
         let instance = FlutterApnsPlugin(channel: channel)
         registrar.addApplicationDelegate(instance)
+        registrar.addSceneDelegate(instance)
         registrar.addMethodCallDelegate(instance, channel: channel)
     }
     
     let channel: FlutterMethodChannel
     var launchNotification: [String: Any]?
     var resumingFromBackground = false
+    private var hasConfigured = false
     
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
@@ -31,6 +37,7 @@ func getFlutterError(_ error: Error) -> FlutterError {
                 UNUserNotificationCenter.current().delegate != nil,
                 "UNUserNotificationCenter.current().delegate is not set. Check readme at https://pub.dev/packages/flutter_apns."
             )
+            hasConfigured = true
             UIApplication.shared.registerForRemoteNotifications()
 
             // check for onLaunch notification *after* configure has been ran
@@ -175,8 +182,38 @@ func getFlutterError(_ error: Error) -> FlutterError {
     }
     
     public func applicationDidBecomeActive(_ application: UIApplication) {
+        didBecomeActive()
+    }
+
+    public func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions?
+    ) -> Bool {
+        guard let response = connectionOptions?.notificationResponse,
+              let notification = remoteNotification(from: response) else {
+            return false
+        }
+
+        if hasConfigured {
+            onResume(userInfo: notification)
+        } else {
+            launchNotification = notification
+        }
+        return true
+    }
+
+    public func sceneDidEnterBackground(_ scene: UIScene) {
+        resumingFromBackground = true
+    }
+
+    public func sceneDidBecomeActive(_ scene: UIScene) {
+        didBecomeActive()
+    }
+
+    private func didBecomeActive() {
         resumingFromBackground = false
-        UIApplication.shared.applicationIconBadgeNumber = -1;
+        UIApplication.shared.applicationIconBadgeNumber = -1
     }
     
     public func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
@@ -219,21 +256,27 @@ func getFlutterError(_ error: Error) -> FlutterError {
     }
     
     public func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
-        var userInfo = response.notification.request.content.userInfo
-        guard userInfo["aps"] != nil else {
+        guard let notification = remoteNotification(from: response) else {
             return
         }
-        
-        userInfo["actionIdentifier"] = response.actionIdentifier
-        let dict = FlutterApnsSerialization.remoteMessageUserInfo(toDict: userInfo)
-        
+        defer { completionHandler() }
+
         if launchNotification != nil {
-            launchNotification = dict
+            launchNotification = notification
             return
         }
 
-        onResume(userInfo: dict)
-        completionHandler()
+        onResume(userInfo: notification)
+    }
+
+    private func remoteNotification(from response: UNNotificationResponse) -> [String: Any]? {
+        var userInfo = response.notification.request.content.userInfo
+        guard userInfo["aps"] != nil else {
+            return nil
+        }
+
+        userInfo["actionIdentifier"] = response.actionIdentifier
+        return FlutterApnsSerialization.remoteMessageUserInfo(toDict: userInfo)
     }
     
     func onResume(userInfo: [AnyHashable: Any]) {

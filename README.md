@@ -12,6 +12,10 @@ Plugin to implement APNS push notifications on iOS and Firebase on Android.
 Currently, the only available push notification plugin is `firebase_messaging`. This means that, even on iOS, you will need to setup firebase and communicate with Google to send push notification. This plugin solves the problem by providing native APNS implementation while leaving configured Firebase for Android.
 
 ## Usage
+
+The standalone `flutter_apns_only` plugin supports iOS 13 and later through Swift Package Manager and CocoaPods with Flutter 3.41 and Dart 3.11 or later. Apps using `flutter_apns`, including the example, require iOS 15 or later because of Firebase. When using this repository before a SwiftPM-capable version is published, resolve both packages from the checkout as shown in [the example pubspec](example/pubspec.yaml).
+
+With Flutter 3.41–3.43, run `flutter config --enable-swift-package-manager` before building. Flutter 3.44 enables SwiftPM by default. For apps using `UIScene`, see the example's [AppDelegate](example/ios/Runner/AppDelegate.swift) for notification delegate setup and plugin registration.
 1. Configure firebase on Android according to instructions: https://pub.dartlang.org/packages/firebase_messaging.
 2. On iOS, make sure you have correctly configured your app to support push notifications, and that you have generated certificate/token for sending pushes. For more infos see section [How to run example app on iOS](#how-to-run-example-app-on-ios)
 
