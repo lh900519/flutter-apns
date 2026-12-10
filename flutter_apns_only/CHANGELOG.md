@@ -1,3 +1,10 @@
+## 2.0.0
+
+- Add Swift Package Manager support alongside CocoaPods.
+- Handle notification taps through `UIScene`, including when the Flutter engine is already configured.
+- Return `false` from the legacy launch callback when there is no APNs launch payload.
+- Require Flutter 3.41, Dart 3.11, and iOS 13 or later.
+
 ## 1.6.0
 * upgraded together with flutter_apns main package
 * unify version number
