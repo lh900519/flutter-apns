@@ -1,3 +1,7 @@
+## 2.0.1
+
+- Remove `FlutterApnsSwizzler` and Objective-C runtime method swizzling calls so pure `flutter_apns_only` builds do not include Firebase swizzling symbols.
+
 ## 2.0.0
 
 - Add Swift Package Manager support alongside CocoaPods.
