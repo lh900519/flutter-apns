@@ -105,12 +105,7 @@ If you want to use firebase, but not firebase messaging, add this configuration 
 ```
 
 ## flutter_apns_only - APNS without firebase
-If only care about apns - use flutter_apns_only plugin. It does not depend on firebase. To ensure no swizzling (which is needed by original plugin to disable firebase) takes place, add this configuration entry in your Info.plist:
-
-```plist
-<key>flutter_apns.disable_swizzling</key>
-<true/>
-```
+If only care about apns - use flutter_apns_only plugin. It does not depend on firebase and does not include Firebase plugin swizzling.
 
 ## Troubleshooting
 
