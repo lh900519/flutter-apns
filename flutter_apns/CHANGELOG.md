@@ -1,3 +1,7 @@
+### 2.0.0
+* Move `FlutterApnsSwizzler` from `flutter_apns_only` into `flutter_apns` iOS plugin (`ApnsPushConnector`) with CocoaPods and SwiftPM support.
+* Fix `flutter.plugin.platforms` declaration in `pubspec.yaml` and depend on `flutter_apns_only: ^2.0.1`.
+
 ### 1.6.0
 * (#97) updated dependencies
 * enhanced example app
